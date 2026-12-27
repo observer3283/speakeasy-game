@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>SpeakEasy — Ночная смена</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======================= СТАРТОВЫЙ ЭКРАН ======================= -->
+<div id="startScreen" class="start-screen">
+  <div class="start-bg"></div>
+  <div class="start-shade"></div>
+  <div class="start-content">
+    <div class="start-badge">18+ · ненормативная лексика</div>
+    <div class="start-logo">
+      <span class="logo-spea">SPEAK</span><span class="logo-easy">EASY</span>
+    </div>
+    <div class="start-sub">НОЧНАЯ СМЕНА</div>
+    <p class="start-tag">
+      Сегодня можно всё. <em>Почти.</em>
+    </p>
+    <div class="day-picker" id="dayPicker" role="group" aria-label="Выбор смены">
+      <button type="button" class="day-card active" data-day="fri" aria-pressed="true">
+        <span class="day-kicker">Смена 1</span>
+        <span class="day-name">Пятница</span>
+        <span class="day-desc">Открытие. 13 гостей.</span>
+        <span class="day-progress" id="dayProg-fri">финалы ещё не открыты</span>
+      </button>
+      <button type="button" class="day-card" data-day="sat" aria-pressed="false">
+        <span class="day-kicker">Смена 2 · продолжение</span>
+        <span class="day-name">Суббота</span>
+        <span class="day-desc">Приёмка поставки, новые гости и критик под прикрытием.</span>
+        <span class="day-progress" id="dayProg-sat">финалы ещё не открыты</span>
+      </button>
+      <button type="button" class="day-card" data-day="sun" aria-pressed="false">
+        <span class="day-kicker">Смена 3 · после закрытия</span>
+        <span class="day-name">Воскресенье</span>
+        <span class="day-desc">Новая тусовка, отголоски субботы, сломанный холодильник и ночь вдвоём.</span>
+        <span class="day-progress" id="dayProg-sun">финалы ещё не открыты</span>
+      </button>
+      <button type="button" class="day-card" data-day="mon" aria-pressed="false">
+        <span class="day-kicker">Смена 4 · после воскресенья</span>
+        <span class="day-name">Понедельник</span>
+        <span class="day-desc">Утро после ночи, Дима и инвентаризация вместо открытия.</span>
+        <span class="day-progress" id="dayProg-mon">финалы ещё не открыты</span>
+      </button>
+    </div>
+    <div class="start-form">
+      <label for="nameInput">Как тебя зовут, бармен?</label>
+      <input id="nameInput" type="text" maxlength="16" placeholder="Бармен" autocomplete="off" spellcheck="false">
+      <button id="btnNew" class="btn-primary">▶ Начать смену: пятница</button>
+      <button id="btnContinue" class="btn-ghost" hidden>⏵ Продолжить смену</button>
+    </div>
+    <div class="start-links">
+      <button id="btnGalleryStart" class="link-btn">🏆 Финалы</button>
+      <span class="start-hint">Клик / Пробел — дальше · 1–4 — выбор · B — блокнот · Esc — меню</span>
+    </div>
+  </div>
+  <div class="start-credit">Разработчик artemmatiik</div>
+</div>
+
+<!-- ======================= HUD ======================= -->
+<header id="hud" class="hud">
+  <div class="brand-title">
+    <strong>SPEAKEASY</strong>
+    <span><span id="dayNow">Смена 1 · Пятница</span> · <span id="chapterNow">15:00</span></span>
+  </div>
+  <div class="hud-stats">
+    <div class="hud-item hud-cash" id="hudCash" title="Касса">
+      <span>💵</span><span id="cashVal">0 ₽</span>
+    </div>
+    <div class="hud-item" id="hudRep" title="Репутация бара">
+      <span>⭐</span><span class="hud-label">Репутация</span>
+      <div class="bar-container"><div id="repFill" class="bar-fill"></div></div>
+      <span class="hud-num" id="repNum">50</span>
+    </div>
+    <div class="hud-item" id="hudNerves" title="Нервы бармена">
+      <span>🧠</span><span class="hud-label">Нервы</span>
+      <div class="bar-container"><div id="nervesFill" class="bar-fill"></div></div>
+      <span class="hud-num" id="nervesNum">70</span>
+    </div>
+    <div class="hud-item hud-clock" title="Время">
+      <span>🕒</span><span id="clockVal">15:00</span>
+    </div>
+  </div>
+  <div class="hud-actions">
+    <button id="btnNotebook" class="hud-btn" title="Блокнот бармена">📒</button>
+    <button id="btnBacklog" class="hud-btn" title="Журнал диалогов">📜</button>
+    <button id="btnMenu" class="hud-btn" title="Меню">☰</button>
+  </div>
+</header>
+
+<!-- ======================= СЦЕНА ======================= -->
+<main id="stage" class="stage" data-phase="night">
+  <div class="bg-layer" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+  <div class="fx-layer">
+    <div class="fx-glow"></div>
+    <div class="fx-vignette"></div>
+    <div class="fx-scan"></div>
+    <div class="fx-grain"></div>
+  </div>
+
+  <div id="chapterLabel" class="chapter-label"></div>
+
+  <div id="tasksCard" class="tasks-card">
+    <div class="tasks-title">📋 План смены</div>
+    <div class="task-row" id="taskGuests"><span>Обслужить гостей</span><span id="tGuestsVal">0 / 13</span></div>
+    <div class="task-row" id="taskCash"><span>Касса</span><span id="tCashVal">0 / 10 000 ₽</span></div>
+    <div class="task-row" id="taskRep"><span>Репутация</span><span id="tRepVal">≥ 60</span></div>
+  </div>
+
+  <div id="guestLayer" class="guest-layer"></div>
+  <div id="stageFlash" class="stage-flash"></div>
+
+  <!-- Заголовок главы -->
+  <div id="chapterOverlay" class="chapter-overlay">
+    <div class="chapter-kicker">SpeakEasy · ночная смена</div>
+    <div class="chapter-time" id="chTime">15:00</div>
+    <div class="chapter-title" id="chTitle">Открытие</div>
+    <div class="chapter-sub" id="chSub"></div>
+    <div class="chapter-skip">нажми, чтобы продолжить</div>
+  </div>
+
+  <!-- Диалог + выборы -->
+  <div id="dialogueWrap" class="dialogue-wrapper">
+    <div class="dialogue-box" id="dialogueBox">
+      <div class="portrait-frame" id="portraitFrame"><span id="portraitFallback">🍸</span></div>
+      <div class="dialogue-content">
+        <div class="dialogue-meta">
+          <span class="guest-name" id="guestName"></span>
+          <span class="guest-tag" id="guestTag"></span>
+        </div>
+        <div class="guest-speech" id="guestSpeech"></div>
+        <div class="advance-hint" id="advanceHint">▼</div>
+      </div>
+    </div>
+    <div class="choices-box" id="choicesBox"></div>
+  </div>
+</main>
+
+<!-- ======================= БАРНАЯ СТОЙКА ======================= -->
+<section id="barStation" class="bar-station">
+  <div class="station-inner">
+    <div class="shaker-bar" id="shakerBar">
+      <div class="shaker-left">
+        <span class="shaker-label" id="shakerLabel">Шейкер</span>
+        <div class="shaker-items" id="shakerItems"></div>
+      </div>
+      <div class="station-actions">
+        <button class="btn-mini btn-clear" id="btnHint" title="Показать ингредиенты текущего заказа">👁 Рецепт</button>
+        <button class="btn-mini btn-clear" id="btnClear">Слить 🗑️</button>
+        <button class="btn-mini btn-serve" id="btnServe">🍸 Подать напиток</button>
+      </div>
+    </div>
+    <div class="ingredients-grid" id="ingredientsGrid"></div>
+  </div>
+</section>
+
+<!-- ======================= УВЕДОМЛЕНИЕ ======================= -->
+<div id="toast" class="toast"></div>
+
+<!-- ======================= МОДАЛКА: ПОСЛАТЬ ======================= -->
+<div class="modal-overlay" id="modalRoast">
+  <div class="modal-card modal-roast">
+    <div class="modal-title danger">🔥 Кого и как посылаем?</div>
+    <div class="roast-sub" id="roastSub"></div>
+    <div id="roastList" class="roast-list"></div>
+    <div class="modal-row">
+      <button class="btn-mini btn-random" id="btnRoastRandom">🎲 Наугад</button>
+      <button class="btn-mini btn-clear" id="btnRoastCancel">Отмена (сдержаться)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: ФИНАЛ ======================= -->
+<div class="modal-overlay" id="modalEnding">
+  <div class="modal-card ending-card">
+    <div class="ending-icon" id="endIcon">🌅</div>
+    <div class="ending-kicker" id="endKicker">финал смены</div>
+    <div class="ending-title" id="endTitle">Смена окончена</div>
+    <div class="ending-sub" id="endSub"></div>
+    <p class="ending-desc" id="endDesc"></p>
+    <div class="ending-stats" id="endStats"></div>
+    <div class="modal-row">
+      <button class="btn-mini btn-serve" id="btnEndAgain">🔄 Ещё раз</button>
+      <button class="btn-mini btn-next" id="btnEndNext" hidden>▶ Следующая смена</button>
+      <button class="btn-mini btn-clear" id="btnEndMenu">В главное меню</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: МЕНЮ ======================= -->
+<div class="modal-overlay" id="modalMenu">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">Меню</div>
+      <button class="modal-close" data-close="modalMenu">✕</button>
+    </div>
+    <div class="menu-grid">
+      <button class="menu-item" id="menuResume">▶ Продолжить</button>
+      <button class="menu-item" id="menuSave">💾 Сохранить</button>
+      <button class="menu-item" id="menuLoad">📂 Загрузить</button>
+      <button class="menu-item" id="menuSettings">⚙ Настройки</button>
+      <button class="menu-item" id="menuNotebook">📒 Блокнот</button>
+      <button class="menu-item" id="menuBacklog">📜 Журнал</button>
+      <button class="menu-item" id="menuGallery">🏆 Финалы</button>
+      <button class="menu-item danger" id="menuToTitle">🏠 В главное меню</button>
+    </div>
+    <div class="menu-note">Прогресс автоматически сохраняется после каждой реплики.</div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: НАСТРОЙКИ ======================= -->
+<div class="modal-overlay" id="modalSettings">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">⚙ Настройки</div>
+      <button class="modal-close" data-close="modalSettings">✕</button>
+    </div>
+    <div class="setting-row">
+      <label for="setSpeed">Скорость текста</label>
+      <select id="setSpeed">
+        <option value="slow">Медленно</option>
+        <option value="normal" selected>Обычно</option>
+        <option value="fast">Быстро</option>
+        <option value="instant">Мгновенно</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label for="setAuto">Авто-режим</label>
+      <input type="checkbox" id="setAuto">
+    </div>
+    <div class="setting-row">
+      <label for="setMusic">Музыка</label>
+      <input type="checkbox" id="setMusic" checked>
+    </div>
+    <div class="setting-row">
+      <label for="setSfx">Звуки</label>
+      <input type="checkbox" id="setSfx" checked>
+    </div>
+    <div class="setting-row">
+      <label for="setVol">Громкость</label>
+      <input type="range" id="setVol" min="0" max="100" value="60">
+    </div>
+    <div class="setting-row">
+      <label for="setHints">Подсказки по управлению</label>
+      <input type="checkbox" id="setHints" checked>
+    </div>
+    <div class="menu-note">Горячие клавиши: Пробел / Enter — дальше, 1–5 — выбор, B — блокнот, L — журнал, Esc — меню.</div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: СОХРАНЕНИЯ ======================= -->
+<div class="modal-overlay" id="modalSave">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="saveTitle">💾 Сохранить</div>
+      <button class="modal-close" data-close="modalSave">✕</button>
+    </div>
+    <div id="saveSlots" class="save-slots"></div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: БЛОКНОТ ======================= -->
+<div class="modal-overlay" id="modalNotebook">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <div class="modal-title">📒 Блокнот бармена</div>
+      <button class="modal-close" data-close="modalNotebook">✕</button>
+    </div>
+    <div class="notebook-intro" id="notebookIntro"></div>
+    <div id="notebookList" class="notebook-list"></div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: ЖУРНАЛ ======================= -->
+<div class="modal-overlay" id="modalBacklog">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <div class="modal-title">📜 Журнал диалогов</div>
+      <button class="modal-close" data-close="modalBacklog">✕</button>
+    </div>
+    <div id="backlogList" class="backlog-list"></div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: ФИНАЛЫ ======================= -->
+<div class="modal-overlay" id="modalGallery">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <div class="modal-title">🏆 Финалы смены</div>
+      <button class="modal-close" data-close="modalGallery">✕</button>
+    </div>
+    <div class="gallery-tabs" id="galleryTabs">
+      <button type="button" class="gallery-tab active" data-gday="fri">Пятница · смена 1</button>
+      <button type="button" class="gallery-tab" data-gday="sat">Суббота · смена 2</button>
+      <button type="button" class="gallery-tab" data-gday="sun">Воскресенье · смена 3</button>
+      <button type="button" class="gallery-tab" data-gday="mon">Понедельник · смена 4</button>
+    </div>
+    <div class="gallery-intro" id="galleryIntro"></div>
+    <div id="galleryList" class="gallery-list"></div>
+  </div>
+</div>
+
+<!-- ======================= МИНИ-ИГРА: ПРИЁМКА ПОСТАВКИ ======================= -->
+<div class="modal-overlay delivery-overlay" id="modalDelivery">
+  <div class="delivery-card">
+    <div class="delivery-head">
+      <div class="delivery-head-text">
+        <div class="modal-title">📦 Приёмка поставки</div>
+        <div class="delivery-sub" id="deliverySub"></div>
+      </div>
+      <div class="delivery-hud">
+        <span class="delivery-timer" id="deliveryTimer">60с</span>
+        <span class="delivery-count" id="deliveryCount">Разложено 0 / 12</span>
+      </div>
+    </div>
+    <div class="delivery-timerbar"><div id="deliveryTimerFill"></div></div>
+    <div class="delivery-zones" id="deliveryZones"></div>
+    <div class="delivery-truck" id="deliveryTruckLabel">
+      <span class="dt-title">🚚 Кузов</span>
+      <span class="dt-hint">Выбери товар, потом нажми на нужную полку</span>
+      <span class="delivery-sel" id="deliverySel">— выбери товар</span>
+    </div>
+    <div class="delivery-items" id="deliveryItems"></div>
+    <div class="delivery-result" id="deliveryResult" hidden></div>
+  </div>
+</div>
+
+<!-- ======================= МИНИ-ИГРА: ИНВЕНТАРИЗАЦИЯ ======================= -->
+<div class="modal-overlay inv-overlay" id="modalInventory">
+  <div class="inv-card">
+    <div class="delivery-head">
+      <div class="delivery-head-text">
+        <div class="modal-title">📋 Инвентаризация</div>
+        <div class="delivery-sub" id="invSub"></div>
+      </div>
+      <div class="delivery-hud">
+        <span class="delivery-timer" id="invTimer">100с</span>
+        <span class="delivery-count" id="invCount">Проверено 0 / 10</span>
+      </div>
+    </div>
+    <div class="delivery-timerbar"><div class="inv-timerfill" id="invTimerFill"></div></div>
+    <div class="inv-body" id="invBody"></div>
+    <div class="inv-dots" id="invDots"></div>
+    <div class="delivery-result" id="invResult" hidden></div>
+  </div>
+</div>
+
+<!-- ======================= МИНИ-ИГРА: РЕМОНТ ХОЛОДИЛЬНИКА ======================= -->
+<div class="modal-overlay fr-overlay" id="modalFridge">
+  <div class="fr-card">
+    <div class="delivery-head">
+      <div class="delivery-head-text">
+        <div class="modal-title">🔧 Ремонт холодильника</div>
+        <div class="delivery-sub" id="frSub"></div>
+      </div>
+      <div class="delivery-hud">
+        <span class="delivery-timer" id="frTimer">50с</span>
+        <span class="delivery-count" id="frCount">Шаг 1 / 4</span>
+      </div>
+    </div>
+    <div class="delivery-timerbar"><div class="fr-timerfill" id="frTimerFill"></div></div>
+    <div class="fr-stage" id="frStage"></div>
+    <div class="fr-steps" id="frSteps"></div>
+    <div class="delivery-result" id="frResult" hidden></div>
+  </div>
+</div>
+
+<!-- ======================= МОДАЛКА: ПОДТВЕРЖДЕНИЕ ======================= -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="modal-card modal-small">
+    <div class="modal-title" id="confirmTitle">Точно?</div>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="modal-row">
+      <button class="btn-mini btn-danger" id="confirmYes">Да</button>
+      <button class="btn-mini btn-clear" id="confirmNo">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/story-lib.js"></script>
+<script src="js/story-act1.js"></script>
+<script src="js/story-act2.js"></script>
+<script src="js/story-act3.js"></script>
+<script src="js/story-act3b.js"></script>
+<script src="js/story-finale.js"></script>
+<script src="js/story-sat1.js"></script>
+<script src="js/story-sat2.js"></script>
+<script src="js/story-sat3.js"></script>
+<script src="js/story-sun1.js"></script>
+<script src="js/story-sun2.js"></script>
+<script src="js/story-sun3.js"></script>
+<script src="js/story-mon1.js"></script>
+<script src="js/story-mon2.js"></script>
+<script src="js/story-mon3.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>
